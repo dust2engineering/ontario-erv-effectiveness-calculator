@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ERV Effectiveness & Energy Recovery Calculator | Dust 2 Engineering Inc.</title>
+<style>
+:root{color-scheme:dark}
+body{background:#0e1116;color:#e6e9ee;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;padding:24px;line-height:1.55}
+.wrap{max-width:860px;margin:0 auto}
+h1{font-size:1.55rem;line-height:1.25;margin:.2em 0 .1em}
+h2{font-size:1.15rem;margin-top:1.6em;color:#ffd479}
+.sub{color:#9fb0c3;margin:.2em 0 1.2em}
+.card{background:#161b22;border:1px solid #2b333f;border-radius:12px;padding:18px;margin:14px 0}
+label{display:block;margin:.7em 0 .25em;color:#c8d3e0;font-size:.95rem}
+input,select,textarea{width:100%;box-sizing:border-box;background:#0e1116;color:#e6e9ee;border:1px solid #39424f;border-radius:8px;padding:9px;font-size:1rem}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.row{grid-template-columns:1fr}}
+button{background:#f0a832;color:#14100a;border:0;border-radius:8px;padding:11px 18px;font-size:1rem;font-weight:600;cursor:pointer;margin-top:14px}
+pre{background:#0a0d11;border:1px solid #2b333f;border-radius:10px;padding:14px;white-space:pre-wrap;word-break:break-word;font-size:.92rem}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{border:1px solid #2b333f;padding:6px 8px;text-align:left}
+th{background:#1b212b}
+.small{color:#9fb0c3;font-size:.88rem}
+a{color:#7cc4ff}
+.pass{color:#7ee2a0}.fail{color:#ff9c9c}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>ERV Effectiveness & Energy Recovery Calculator</h1>
+<p class="sub">AHRI 1060 / ASHRAE 84 effectiveness, leaving conditions and recovered energy — on the minimum flow, as the standard requires.</p>
+<div class="card">
+<div class="row"><div><label>Supply airflow (cfm)</label><input id="vs" type="number" value="1000"></div>
+<div><label>Exhaust airflow (cfm)</label><input id="ve" type="number" value="1000"></div></div>
+<div class="row"><div><label>Outdoor air temperature (°F)</label><input id="t1" type="number" value="95"></div>
+<div><label>Outdoor air RH (0–1)</label><input id="rh1" type="number" value="0.5" step="0.05"></div></div>
+<div class="row"><div><label>Return air temperature (°F)</label><input id="t3" type="number" value="75"></div>
+<div><label>Return air RH (0–1)</label><input id="rh3" type="number" value="0.5" step="0.05"></div></div>
+<div class="row"><div><label>Sensible effectiveness (0–1)</label><input id="es" type="number" value="0.70" step="0.01"></div>
+<div><label>Total (enthalpy) effectiveness (0–1)</label><input id="et" type="number" value="0.65" step="0.01"></div></div>
+<button onclick="calc()">Calculate recovery</button>
+<pre id="out">Enter conditions and click Calculate.</pre></div>
+<div class="card"><h2>Measured effectiveness</h2>
+<div class="row"><div><label>T1 — outdoor air entering (°F)</label><input id="m1" type="number" value="95"></div>
+<div><label>T2 — supply air leaving (°F)</label><input id="m2" type="number" value="81"></div></div>
+<label>T3 — return air entering (°F)</label><input id="m3" type="number" value="75">
+<button onclick="meas()">Effectiveness from measurements</button>
+<pre id="out2">ε = (T1 − T2) / (T1 − T3) for balanced flow.</pre></div>
+<div class="card"><h2>The one mistake this worksheet prevents</h2>
+<p class="small">Recovered energy is set by the SMALLER of the supply and exhaust flows (V_min), never by supply cfm alone. Unbalanced flow makes the catalogue effectiveness look better on the small-flow side while recovering no extra energy. AHRI 1060 ratings also carry a flow-ratio condition — 1:1 is the only directly comparable basis — and design should use NET effectiveness, which deducts fan heat and internal leakage. ASHRAE 90.1 has required at least 50% total effectiveness where energy recovery is mandated since the 2010 edition.</p></div>
+<p class="small">Free tool by <b>Dust 2 Engineering Inc.</b>, Mississauga, Ontario — building permit
+drawings for restaurants and small commercial projects across the GTA, stamped by an Ontario P.Eng.
+Flat rate $3,500–$5,000. Questions or a project to discuss: open an issue in this repository.</p>
+</div>
+<script>
+function satW(tf){ const tc=(tf-32)*5/9; const p= tc>=0? 0.61094*Math.exp(17.625*tc/(tc+243.04)) : 0.61115*Math.exp(22.452*tc/(tc+272.55)); return 0.621945*p/(101.325-p); }
+function enth(tf,rh){ return 0.240*tf + rh*satW(tf)*(1061+0.444*tf); }
+function calc(){
+ const v=id=>parseFloat(document.getElementById(id).value)||0;
+ const vs=v('vs'), ve=v('ve'), t1=v('t1'), rh1=v('rh1'), t3=v('t3'), rh3=v('rh3'), es=v('es'), et=v('et');
+ const vmin=Math.min(vs,ve), ratio=vmin/vs;
+ const t2=t1 - es*ratio*(t1-t3);
+ const h1=enth(t1,rh1), h3=enth(t3,rh3), h2=h1 - et*ratio*(h1-h3);
+ const qs=es*1.085*vmin*Math.abs(t1-t3), qt=et*4.5*vmin*Math.abs(h1-h3);
+ const f=n=>Math.round(n).toLocaleString('en-US');
+ document.getElementById('out').textContent='Supply leaving temperature: '+t2.toFixed(1)+' °F\nSupply leaving enthalpy: '+h2.toFixed(1)+' BTU/lb (OA '+h1.toFixed(1)+', RA '+h3.toFixed(1)+')\nRecovered sensible energy: '+f(qs)+' BTU/h\nRecovered total energy: '+f(qt)+' BTU/h (at V_min = '+f(vmin)+' cfm)';
+}
+function meas(){
+ const t1=parseFloat(document.getElementById('m1').value), t2=parseFloat(document.getElementById('m2').value), t3=parseFloat(document.getElementById('m3').value);
+ const e=(t1-t2)/(t1-t3);
+ document.getElementById('out2').textContent='Measured sensible effectiveness: '+e.toFixed(3)+' = '+(e*100).toFixed(1)+'% (balanced-flow form; correct by m_min/m_s when flows are unbalanced)';
+}
+</script>
+</body>
+</html>
