@@ -1,0 +1,27 @@
+{
+ "standard": "AHRI 1060 effectiveness ratio; thermodynamic effectiveness per ASHRAE Standard 84",
+ "stations": {
+  "1": "supply air entering the exchanger (outdoor air)",
+  "2": "supply air leaving",
+  "3": "exhaust air entering (return air)",
+  "4": "exhaust air leaving"
+ },
+ "effectiveness_definition": "eps = [m_s (x1 - x2)] / [m_min (x1 - x3)] = [m_e (x4 - x3)] / [m_min (x1 - x3)], with x = dry-bulb temperature (sensible), humidity ratio (latent), or enthalpy (total)",
+ "recovered_energy": {
+  "sensible_btuh": "Q = eps_s x 1.085 x V_min x (T1 - T3)",
+  "total_btuh": "Q = eps_t x 4.5 x V_min x (h1 - h3)",
+  "note": "V_min is the SMALLER of supply and exhaust cfm. Recovered energy is always set by the minimum flow, never by supply cfm alone."
+ },
+ "leaving_condition": "x2 = x1 - eps x (m_min / m_s) x (x1 - x3); for balanced flow x2 = x1 - eps (x1 - x3)",
+ "unbalanced_flow_notes": [
+  "With unbalanced flow there are two effectiveness values (supply side and exhaust side); the smaller-flow side reads higher.",
+  "Unbalance raises the apparent effectiveness but does NOT increase recovered energy - recovery is fixed by m_min.",
+  "AHRI 1060 certified ratings carry a flow-ratio condition; 1:1 is the comparable basis.",
+  "ASHRAE 90.1 uses the supply-side definition eps = (h_OA - h_SA) / (h_OA - h_RA) and, since 90.1-2010, requires >= 50% total effectiveness where energy recovery is mandated.",
+  "Use NET effectiveness (deducting fan-motor heat and internal leakage / EATR) for design, not gross."
+ ],
+ "constants": {
+  "sensible_factor_1_085": "0.075 lb/ft3 x 0.240 BTU/lb-F x 60 min/h, rounded per industry convention",
+  "total_factor_4_5": "0.075 lb/ft3 x 60 min/h"
+ }
+}
