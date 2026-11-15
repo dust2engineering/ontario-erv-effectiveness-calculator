@@ -1,0 +1,6 @@
+Balanced 1,000 cfm, 95 F outdoor / 75 F return, 70% sensible effectiveness:
+
+$ python3 erv_effectiveness.py --supply-cfm 1000 --exhaust-cfm 1000 --oa-temp 95 --ra-temp 75 --eps-sensible 0.70 --eps-total 0.65
+
+Supply leaving temperature: 81.0 F (95 - 0.70 x (95-75))
+Recovered sensible energy: 15,190 BTU/h (0.70 x 1.085 x 1000 x 20)

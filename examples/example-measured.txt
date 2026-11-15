@@ -1,0 +1,5 @@
+Field measurement, balanced flow:
+
+$ python3 erv_effectiveness.py --measured --t1 95 --t2 81 --t3 75
+
+Measured sensible effectiveness (balanced-flow form): 0.700 = 70.0%
